@@ -12,10 +12,14 @@ import { notFoundHandler } from './middlewares/notFoundHandler.js';
 import { httpLogger } from './middlewares/httpLogger.js';
 import swaggerSpec from './config/swagger.js';
 import swaggerUi from "swagger-ui-express";
+import helmet from "helmet";
 
 const app = express();
 
-app.use(cors());
+app.use(helmet());
+app.use(cors({
+    origin: config.isProd ? config.clientUrl : true
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(httpLogger);
@@ -24,15 +28,21 @@ app.use('/api/users', usersRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/deliveries', deliveriesRouter);
 app.use('/api/stores', storesRouter);
-app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-if(config.nodeEnv !== "production") {
+if(!config.isProd) {
     app.use("/api/mocks", mocksRouter);
     app.use('/api/logger', loggerRouter);
+    app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }
 
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString()});
+    res.json({ 
+        status: "success",
+        message: "API funcionando correctamente",
+        environment: config.nodeEnv,
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString()
+    });
 });
 
 app.use(notFoundHandler);

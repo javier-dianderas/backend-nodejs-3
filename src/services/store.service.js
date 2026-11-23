@@ -6,8 +6,16 @@ import { USER_ROLES } from '../utils/constants.js';
 import logger from '../config/logger.js';
 
 export const storeService = {
-  getStores: async () => {
-    return storeRepository.findAll();
+  
+  getStores: async ({ skip, limit, isActive }) => {
+
+    if(isActive !== undefined && !["true", "false"].includes(isActive)) {
+        throw createError(ERROR_CODES.INVALID_IS_ACTIVE);
+    }
+    const valueIsActive = isActive === "true";
+    const filter = isActive !== undefined ? { isActive: valueIsActive } : {};
+    
+    return storeRepository.findAllPaginated({ filter, skip, limit});
   },
 
   getStoreById: async (id) => {

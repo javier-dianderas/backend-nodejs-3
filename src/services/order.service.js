@@ -20,9 +20,17 @@ export const calculateShippingCost = ({ isProduction, shipmentValue, apiKey }) =
 };
 
 export const orderService = {
-  getOrders: async () => {
-    return orderRepository.getAll();
-  },
+
+  getOrders: async ({ skip, limit, status }) => {
+
+    if(status && !Object.values(ORDER_STATUS).includes(status)) {
+      throw createError(ERROR_CODES.INVALID_ORDER_STATUS);
+    }
+
+    const filter = status ? { status } : {};
+
+    return orderRepository.getAllPaginated({ filter, skip, limit});
+  },  
 
   getOrderById: async (id) => {
     const order = await orderRepository.getById(id);

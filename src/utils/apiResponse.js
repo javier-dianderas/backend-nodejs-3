@@ -1,7 +1,7 @@
 import { ERROR_CODES, ERROR_DICTIONARY } from "./errorDictionary.js";
 
-export const successResponse = (res, { statusCode = 200, message = "", payload }) => {
-    return res.status(statusCode).json({ status: "success", message, payload});
+export const successResponse = (res, { statusCode = 200, message = "", payload, ...extras }) => {
+    return res.status(statusCode).json({ status: "success", message, ...extras, payload});
 }
 
 export const createError = (code, message) => {

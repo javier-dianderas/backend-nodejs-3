@@ -2,10 +2,21 @@ import Delivery from "../models/delivery.model.js";
 
 export const deliveryRepository = {
 
-  getAll: async (filter = {}) => {
+  getAllPaginated: async ({ filter = {}, skip, limit }) => {
     return await Delivery.find(filter)
-      .populate('order')
-      .populate('driver', 'firstName lastName email');
+      .select("_id order driver status priority")
+      .populate({
+        path: "order",
+        select: "customer items deliveryAddress total status",
+        populate: {
+          path: "customer",
+          select: "firstName lastName email -_id"
+        }
+      })
+      .populate('driver', 'firstName lastName email -_id')
+      .skip(skip)
+      .limit(limit)
+      .lean();
   },
 
   getById: async (id) => {

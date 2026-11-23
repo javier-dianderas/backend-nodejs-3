@@ -1,10 +1,12 @@
 import { storeService } from '../services/store.service.js';
 import { successResponse } from '../utils/apiResponse.js';
+import { parsePaginationParams } from "../utils/pagination.js";
 
 export const getStores = async (req, res, next) => {
   try {
-    const stores = await storeService.getStores();
-    successResponse(res, { message: "Lista de comercios", payload: stores });
+    const { page, limit, skip } = parsePaginationParams(req.query);
+    const stores = await storeService.getStores({ skip, limit, isActive: req.query.isActive});
+    successResponse(res, { message: "Lista de comercios", page, limit, payload: stores });
   } catch (error) {
     next(error);
   }

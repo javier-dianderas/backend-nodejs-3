@@ -25,7 +25,11 @@ export const ERROR_CODES = {
     INVALID_FILE_TYPE: "INVALID_FILE_TYPE",
     FILE_TOO_LARGE: "FILE_TOO_LARGE",    
     UPLOAD_ERROR: "UPLOAD_ERROR",
-    INVALID_UPLOAD: "INVALID_UPLOAD"
+    INVALID_UPLOAD: "INVALID_UPLOAD",
+    INVALID_ORDER_STATUS: "INVALID_ORDER_STATUS",
+    INVALID_DELIVERY_STATUS: "INVALID_DELIVERY_STATUS",
+    INVALID_IS_ACTIVE: "INVALID_IS_ACTIVE",
+    INVALID_PAGINATION: "INVALID_PAGINATION"
 }
 
 export const ERROR_DICTIONARY = {
@@ -128,5 +132,21 @@ export const ERROR_DICTIONARY = {
     "INVALID_UPLOAD": {
         statusCode: 400,
         message: "Campo de archivo o cantidad no permitida"
+    },
+    "INVALID_ORDER_STATUS": {
+        statusCode: 400,
+        message: "Estado del pedido inválido"
+    },
+    "INVALID_DELIVERY_STATUS": {
+        statusCode: 400,
+        message: "Estado de entrega inválido"
+    },
+    "INVALID_IS_ACTIVE": {
+        statusCode: 400,
+        message: "Valor de activo inválido"
+    },
+    "INVALID_PAGINATION": {
+        statusCode: 400,
+        message: "Valor de paginación page o limit inválido"
     }
 }

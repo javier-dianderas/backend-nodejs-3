@@ -1,11 +1,13 @@
 import { orderService } from '../services/order.service.js';
 import { successResponse } from '../utils/apiResponse.js';
 import { unlink } from "node:fs/promises";
+import { parsePaginationParams } from "../utils/pagination.js";
 
 export const getOrders = async (req, res, next) => {
   try {
-    const orders = await orderService.getOrders();
-    successResponse(res, { message: "Lista de ordenes", payload: orders });
+    const { page, limit, skip } = parsePaginationParams(req.query);
+    const orders = await orderService.getOrders({ skip, limit, status: req.query.status});
+    successResponse(res, { message: "Lista de ordenes", page, limit, payload: orders });
   } catch (error) {
     next(error);
   }

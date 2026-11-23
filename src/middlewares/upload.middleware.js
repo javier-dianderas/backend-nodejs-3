@@ -6,33 +6,24 @@ import fs from "node:fs";
 import path from "node:path";
 import { DOCUMENT_TYPES } from "../utils/constants.js";
 
-const allowedMimeTypes = [
-    'application/pdf',
-    'image/jpeg',
-    'image/png',
-    'image/webp'
-]
-
-const ensureFolderExists = (folder) => {
-    if(!fs.existsSync(folder)) {
-        fs.mkdirSync(folder, { recursive: true });
-    }
-}
+const allowedMimeTypes = {
+    'application/pdf': ['.pdf'],
+    'image/jpeg': ['.jpg', '.jpeg'],
+    'image/png': ['.png'],
+    'image/webp': ['.webp']
+};
 
 const getDestinationFolder = (req) => {
     const documentType = req.body?.type;
-    let folder;
+    let folder = config.uploadsDir;
     if(documentType === DOCUMENT_TYPES.DRIVER_LICENSE) {
-        folder = config.nodeEnv === "test" ? "uploads/test/licenses" : "uploads/licenses";        
+        folder = path.join(config.uploadsDir, "licenses");
     }
     if(documentType === DOCUMENT_TYPES.DELIVERY_PROOF) {
-        folder = config.nodeEnv === "test" ? "uploads/test/proofs" : "uploads/proofs";        
+        folder = path.join(config.uploadsDir, "proofs");
     }
     if(documentType === DOCUMENT_TYPES.USER_DOCUMENT) {
-        folder = config.nodeEnv === "test" ? "uploads/test/documents" : "uploads/documents";        
-    }
-    if(!folder) {
-        folder = config.nodeEnv === "test" ? "uploads/test" : "uploads";
+        folder = path.join(config.uploadsDir, "documents");
     }
     return folder;
 }
@@ -40,21 +31,28 @@ const getDestinationFolder = (req) => {
 const storage = multer.diskStorage({
     destination: (req, file, callback) => {
         const folder = getDestinationFolder(req);
-        ensureFolderExists(folder);
-        callback(null, folder);
+        fs.mkdir(folder, { recursive: true }, (error) => {
+            if(error) {
+                return callback(error);
+            }
+            callback(null, folder);
+        })
     },
     filename: (req, file, callback) => {
-        const extension = path.extname(file.originalname);
+        const extension = path.extname(file.originalname).toLowerCase();
         const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
         callback(null, fileName);
     }
 });
 
 const fileFilter = (req, file, callback) => {
-    if(allowedMimeTypes.includes(file.mimetype)) {
-        return callback(null, true);
+    const allowedExtensions = allowedMimeTypes[file.mimetype];
+    const extension = path.extname(file.originalname).toLowerCase();
+
+    if(!allowedExtensions || !allowedExtensions.includes(extension)) {
+        return callback(createError(ERROR_CODES.INVALID_FILE_TYPE));
     }
-    callback(createError(ERROR_CODES.INVALID_FILE_TYPE));
+    callback(null, true);
 }
 
 const upload = multer({

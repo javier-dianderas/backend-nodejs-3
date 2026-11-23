@@ -2,10 +2,13 @@ import Order from "../models/order.model.js";
 
 export const orderRepository = {
 
-  getAll: async (filter = {}) => {
+  getAllPaginated: async ({ filter = {}, skip, limit }) => {
     return await Order.find(filter)
-      .populate('customer', 'firstName lastName email')
-      .populate('delivery');
+      .select("_id customer items deliveryAddress total status")
+      .populate("customer", "firstName lastName email -_id")
+      .skip(skip)
+      .limit(limit)
+      .lean();
   },
 
   getById: async (id) => {

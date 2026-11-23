@@ -218,6 +218,28 @@ paths:
       tags: [Deliveries]
       summary: Listar entregas
       description: Devuelve las entregas registradas
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página
+          schema:
+            type: integer
+            example: 2
+        - in: query
+          name: limit
+          required: false
+          description: Tamaño de página
+          schema:
+            type: integer
+            example: 15
+        - in: query
+          name: status
+          required: false
+          description: Estado de las entregas
+          schema:
+            type: string
+            example: pending
       responses:
         "200":
           description: Lista de entregas obtenidas
@@ -225,6 +247,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeliveriesReadResponse"
+        "400":
+          description: El filtro status no tiene un valor correcto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                InvalidDeliveryStatus:
+                  summary:
+                  value:
+                    status: error
+                    message: Estado de entrega inválido
+                    code: INVALID_DELIVERY_STATUS
+                InvalidPagination:
+                  summary:
+                  value:
+                    status: error
+                    message: Valor de paginación page o limit inválido
+                    code: INVALID_PAGINATION
     post:
       tags: [Deliveries]
       summary: Crear una entrega
@@ -399,6 +440,28 @@ paths:
       tags: [Stores]
       summary: Listar comercios
       description: Devuelve los comercios registrados
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página
+          schema:
+            type: integer
+            example: 2
+        - in: query
+          name: limit
+          required: false
+          description: Tamaño de página
+          schema:
+            type: integer
+            example: 15
+        - in: query
+          name: isActive
+          required: false
+          description: Indica si el comercio esta activo
+          schema:
+            type: boolean
+            example: true
       responses:
         "200":
           description: Lista de comercios obtenidos
@@ -406,6 +469,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StoresReadResponse"
+        "400":
+          description: El filtro isActive no tiene un valor correcto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                InvalidIsActive:
+                  summary:
+                  value:
+                    status: error
+                    message: Valor de activo inválido
+                    code: INVALID_IS_ACTIVE
+                InvalidPagination:
+                  summary:
+                  value:
+                    status: error
+                    message: Valor de paginación page o limit inválido
+                    code: INVALID_PAGINATION
     post:
       tags: [Stores]
       summary: Crear un comercio
@@ -571,6 +653,28 @@ paths:
       tags: [Users]
       summary: Listar usuarios
       description: Devuelve los usuarios registrados
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página
+          schema:
+            type: integer
+            example: 2
+        - in: query
+          name: limit
+          required: false
+          description: Tamaño de página
+          schema:
+            type: integer
+            example: 15
+        - in: query
+          name: role
+          required: false
+          description: Rol de los usuarios
+          schema:
+            type: string
+            example: customer
       responses:
         "200":
           description: Lista de usuarios obtenidos
@@ -578,6 +682,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UsersReadResponse"
+        "400":
+          description: El filtro rol no tiene un valor correcto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                InvalidUserRole:
+                  summary:
+                  value:
+                    status: error
+                    message: Rol inválido
+                    code: INVALID_USER_ROLE
+                InvalidPagination:
+                  summary:
+                  value:
+                    status: error
+                    message: Valor de paginación page o limit inválido
+                    code: INVALID_PAGINATION
     post:
       tags: [Users]
       summary: Crear un usuario
@@ -842,6 +965,28 @@ paths:
       tags: [Orders]
       summary: Listar pedidos
       description: Devuelve los pedidos registrados
+      parameters:
+        - in: query
+          name: page
+          required: false
+          description: Número de página
+          schema:
+            type: integer
+            example: 2
+        - in: query
+          name: limit
+          required: false
+          description: Tamaño de página
+          schema:
+            type: integer
+            example: 15
+        - in: query
+          name: status
+          required: false
+          description: Estado de los pedidos
+          schema:
+            type: string
+            example: created
       responses:
         "200":
           description: Lista de pedidos obtenida
@@ -849,6 +994,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OrdersReadResponse"
+        "400":
+          description: El filtro status no tiene un valor correcto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                InvalidOrderStatus:
+                  summary:
+                  value:
+                    status: error
+                    message: Estado del pedido inválido
+                    code: INVALID_ORDER_STATUS
+                InvalidPagination:
+                  summary:
+                  value:
+                    status: error
+                    message: Valor de paginación page o limit inválido
+                    code: INVALID_PAGINATION
     post:
       tags: [Orders]
       summary: Crear un pedido
@@ -1138,6 +1302,18 @@ components:
         email:
           type: string
           example: alguien@gmail.com
+    CustomerRead:
+      type: object
+      properties:
+        firstName:
+          type: string
+          example: Juan
+        lastName:
+          type: string
+          example: Perez
+        email:
+          type: string
+          example: alguien@gmail.com
     OrderRead:
       type: object
       properties:
@@ -1181,6 +1357,27 @@ components:
           type: string
           format: date-time
           example: 2026-10-12T05:39:51.608Z
+    OrdersRead:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6acc72a7d438e02332a08fd7
+        customer:
+          $ref: "#/components/schemas/CustomerRead"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        deliveryAddress:
+          type: string
+          example: 6937 Zetta Crescent
+        total:
+          type: number
+          example: 63.30
+        status:
+          type: string
+          example: created
     OrdersReadResponse:
       type: object
       properties:
@@ -1190,10 +1387,16 @@ components:
         message:
           type: string
           example: Listado de pedidos
+        page:
+          type: integer
+          example: 2
+        limit:
+          type: integer
+          example: 15
         payload:
           type: array
           items:
-            $ref: "#/components/schemas/OrderRead"
+            $ref: "#/components/schemas/OrdersRead"
     OrderReadResponse:
       type: object
       properties:
@@ -1334,6 +1537,22 @@ components:
           type: string
           format: date-time
           example: 2026-10-12T05:39:51.608Z
+    DeliveriesRead:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6acc72a7d438e02332a09001
+        order:
+          $ref: "#/components/schemas/OrdersRead"
+        driver:
+          $ref: "#/components/schemas/CustomerRead"
+        status:
+          type: string
+          example: assigned
+        priority:
+          type: string
+          example: normal
     DeliveriesReadResponse:
       type: object
       properties:
@@ -1343,10 +1562,16 @@ components:
         message:
           type: string
           example: Listado de entregas
+        page:
+          type: integer
+          example: 2
+        limit:
+          type: integer
+          example: 15
         payload:
           type: array
           items:
-            $ref: "#/components/schemas/DeliveryRead"
+            $ref: "#/components/schemas/DeliveriesRead"
     DeliveryReadResponse:
       type: object
       properties:
@@ -1427,7 +1652,6 @@ components:
           example: Entrega creada
         payload:
           $ref: "#/components/schemas/Delivery"
-
     StoreRead:
       type: object
       properties:
@@ -1454,6 +1678,23 @@ components:
           type: string
           format: date-time
           example: 2026-10-12T05:39:51.608Z
+    StoresRead:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6acc72a7d438e02332a09001
+        name:
+          type: string
+          example: Comercio Demo 1
+        address:
+          type: string
+          example: Av. Siempre Viva 701
+        owner:
+          $ref: "#/components/schemas/CustomerRead"
+        isActive:
+          type: bool
+          example: true
     StoresReadResponse:
       type: object
       properties:
@@ -1463,10 +1704,16 @@ components:
         message:
           type: string
           example: Lista de comercios
+        page:
+          type: integer
+          example: 2
+        limit:
+          type: integer
+          example: 15
         payload:
           type: array
           items:
-            $ref: "#/components/schemas/StoreRead"
+            $ref: "#/components/schemas/StoresRead"
     StoreReadResponse:
       type: object
       properties:
@@ -1562,6 +1809,24 @@ components:
           type: string
           format: date-time
           example: 2026-10-12T05:39:51.608Z
+    UsersRead:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6acc72a7d438e02332a08fd7
+        firstName:
+          type: string
+          example: Devyn
+        lastName:
+          type: string
+          example: Bogisich
+        email:
+          type: string
+          example: devyn_bogisich.i6svw@shipnow.test
+        role:
+          type: string
+          example: customer
     UsersReadResponse:
       type: object
       properties:
@@ -1571,10 +1836,16 @@ components:
         message:
           type: string
           example: Listado de usuarios
+        page:
+          type: integer
+          example: 2
+        limit:
+          type: integer
+          example: 15
         payload:
           type: array
           items:
-            $ref: "#/components/schemas/UserRead"
+            $ref: "#/components/schemas/UsersRead"
     UserReadResponse:
       type: object
       properties:

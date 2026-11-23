@@ -1,11 +1,13 @@
 import { userService } from '../services/user.service.js';
 import { successResponse } from '../utils/apiResponse.js';
 import { unlink } from "node:fs/promises";
+import { parsePaginationParams } from "../utils/pagination.js";
 
 export const getUsers = async (req, res, next) => {
     try {
-        const users = await userService.getUsers();
-        successResponse(res, { message: "Lista de usuarios", payload: users });
+        const { page, limit, skip } = parsePaginationParams(req.query);
+        const users = await userService.getUsers({ skip, limit, role: req.query.role});
+        successResponse(res, { message: "Lista de usuarios", page, limit, payload: users });
     } catch (error) {
         next(error);
     }

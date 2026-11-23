@@ -7,7 +7,9 @@ const requiredEnvVars = [
     "PORT",
     "MONGODB_URI",
     "JWT_SECRET",
-    "SHIPPING_API_KEY"
+    "SHIPPING_API_KEY",
+    "UPLOADS_DIR",
+    "LOGS_DIR"
 ];
 
 for (const envVar of requiredEnvVars) {
@@ -19,11 +21,14 @@ for (const envVar of requiredEnvVars) {
 }
 
 export const config = {
-    port: process.env.PORT || 3000,
-    nodeEnv: process.env.NODE_ENV || "development",
+    port: Number(process.env.PORT),
+    nodeEnv: process.env.NODE_ENV,
     isProd: process.env.NODE_ENV === "production",
     mongoDbUri: process.env.MONGODB_URI,
     jwtSecret: process.env.JWT_SECRET,
     shippingApiKey: process.env.SHIPPING_API_KEY,
-    loggerLevel: process.env.LOGGER_LEVEL
+    loggerLevel: process.env.LOGGER_LEVEL,
+    clientUrl: process.env.CLIENT_URL,
+    uploadsDir: process.env.UPLOADS_DIR,
+    logsDir: process.env.LOGS_DIR
 }

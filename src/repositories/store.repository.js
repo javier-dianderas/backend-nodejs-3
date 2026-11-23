@@ -1,8 +1,13 @@
 import Store from '../models/store.model.js';
 
 export const storeRepository = {
-  findAll: async () => {
-    return await Store.find();
+  findAllPaginated: async ({ filter = {}, skip, limit }) => {
+    return await Store.find(filter)
+      .select("_id name address isActive")
+      .populate("owner", "firstName lastName email -_id")
+      .skip(skip)
+      .limit(limit)
+      .lean();
   },
 
   findById: async (id) => {

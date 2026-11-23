@@ -5,8 +5,15 @@ import { createError } from '../utils/apiResponse.js';
 import logger from '../config/logger.js';
 
 export const userService = {
-    getUsers: async () => {
-        return await userRepository.getAll();
+    getUsers: async ({ skip, limit, role }) => {
+
+        if(role && !Object.values(USER_ROLES).includes(role)) {
+            throw createError(ERROR_CODES.INVALID_USER_ROLE);
+        }
+    
+        const filter = role ? { role } : {};
+
+        return await userRepository.getAllPaginated({ filter, skip, limit});
     },
 
     getUserById: async (id) => {

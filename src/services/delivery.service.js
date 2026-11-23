@@ -1,14 +1,21 @@
 import { deliveryRepository } from '../repositories/delivery.repository.js';
 import { orderRepository } from '../repositories/order.repository.js';
 import { userRepository } from '../repositories/user.repository.js';
-import { USER_ROLES } from '../utils/constants.js';
+import { DELIVERY_STATUS, USER_ROLES } from '../utils/constants.js';
 import { ERROR_CODES } from '../utils/errorDictionary.js';
 import { createError } from '../utils/apiResponse.js';
 import logger from '../config/logger.js';
 
 export const deliveryService = {
-  getDeliveries: async () => {
-    return await deliveryRepository.getAll();
+  getDeliveries: async ({ skip, limit, status }) => {
+
+    if(status && !Object.values(DELIVERY_STATUS).includes(status)) {
+        throw createError(ERROR_CODES.INVALID_DELIVERY_STATUS);
+      }
+  
+      const filter = status ? { status } : {};
+
+    return await deliveryRepository.getAllPaginated({ filter, skip, limit});
   },
 
   getDeliveryById: async (id) => {

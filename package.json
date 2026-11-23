@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon -e js,mjs,cjs,json,yaml src/server.js",
-    "test": "dotenv run -f .env.test -- mocha --exit --timeout 10000 test/setup.js test/**/*.test.js"
+    "test": "dotenv run -f .env.test -- mocha --exit --timeout 10000 test/setup.js test/**/*.test.js",
+    "docker:build": "docker build -t shipnow-api .",
+    "docker:run": "docker run --rm -p 8080:8080 --env-file .env -e NODE_ENV=development -e UPLOADS_DIR=/app/uploads -e LOGS_DIR=/app/logs -v D:/ShipNowData/uploads:/app/uploads -v D:/ShipNowData/logs:/app/logs shipnow-api"
   },
   "keywords": [
     "backend",
@@ -21,6 +23,7 @@
     "cors": "^2.8.5",
     "dotenv": "^18.0.5",
     "express": "^4.21.2",
+    "helmet": "^8.3.0",
     "mongoose": "^8.12.1",
     "multer": "^2.5.0",
     "swagger-jsdoc": "^6.3.0",

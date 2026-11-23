@@ -1,10 +1,12 @@
 import { deliveryService } from '../services/delivery.service.js';
 import { successResponse } from '../utils/apiResponse.js';
+import { parsePaginationParams } from "../utils/pagination.js";
 
 export const getDeliveries = async (req, res, next) => {
   try {
-    const deliveries = await deliveryService.getDeliveries();
-    successResponse(res, { message: "Lista de entregas", payload: deliveries });
+    const { page, limit, skip } = parsePaginationParams(req.query);
+    const deliveries = await deliveryService.getDeliveries({ skip, limit, status: req.query.status});
+    successResponse(res, { message: "Lista de entregas", page, limit, payload: deliveries });
   } catch (error) {
     next(error);
   }

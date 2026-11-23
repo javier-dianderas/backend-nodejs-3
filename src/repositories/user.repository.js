@@ -2,8 +2,12 @@ import User from "../models/user.model.js";
 
 export const userRepository = {
 
-    getAll: async (filter = {}) => {
-        return await User.find(filter);
+    getAllPaginated: async ({ filter = {}, skip, limit }) => {
+        return await User.find(filter)
+        .select("_id firstName lastName email role")
+        .skip(skip)
+        .limit(limit)
+        .lean();
     },
 
     getById: async (id) => {

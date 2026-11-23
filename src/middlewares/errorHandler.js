@@ -17,7 +17,7 @@ export const errorHandler = (error, req, res, next) => {
         }
     }
 
-    if(["ENOENT", "EACCESS", "EPERM", "ENOSPC"].includes(error.code)) {
+    if(["ENOENT", "EACCES", "EPERM", "ENOSPC"].includes(error.code)) {
         handledError = createError(ERROR_CODES.UPLOAD_ERROR);
     }
 

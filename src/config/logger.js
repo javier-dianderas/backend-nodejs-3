@@ -1,6 +1,9 @@
 import winston from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
 import { config } from "./index.js";
+import fs from "node:fs/promises";
+
+await fs.mkdir(config.logsDir, { recursive: true });
 
 const customLevels = {
     levels: {
@@ -37,15 +40,15 @@ const logger = winston.createLogger({
         new winston.transports.Console({
             format: winston.format.combine(
                 winston.format.colorize({ all: true }),
-                winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss"}),
                 logFormat
             )
         }),
         new DailyRotateFile({
-            filename: "logs/errors-%DATE%.log",
+            filename: `${config.logsDir}/errors-%DATE%.log`,
+            level: "error",
             datePattern: "YYYY-MM-DD",
-            level: "debug",
             maxFiles: "14d",
+            maxSize: "10m",
             format: logFormat
         })
     ]
