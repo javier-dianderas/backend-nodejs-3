@@ -119,7 +119,7 @@ export const ERROR_DICTIONARY = {
     },
     "INVALID_FILE_TYPE": {
         statusCode: 400,
-        message: "Solo se permiten archivos PDF"
+        message: "Solo se permiten archivos pdf, jpg, jpeg, png y webp"
     },
     "FILE_TOO_LARGE": {
         statusCode: 413,

@@ -131,7 +131,7 @@ También se utilizan las siguientes variables de configuración:
 
 El repositorio incluye un archivo `.env.example` con valores ficticios que sirven como referencia para configurar el entorno local.
 
-Los archivos `.env`, `.env.test` y demás archivos que contengan credenciales o información sensible no deben subirse al repositorio.
+El archivo `.env` y demás archivos que contengan credenciales o información sensible no deben subirse al repositorio.
 
 ## Logging y monitoreo
 
@@ -261,43 +261,22 @@ Las pruebas permiten verificar tanto los escenarios exitosos como los errores es
 
 Se utilizan las siguientes herramientas para implementar las pruebas:
 
-| Herramienta   | Descripción                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Mocha**     | Framework encargado de organizar y ejecutar los casos de prueba.                                            |
-| **Chai**      | Librería utilizada para realizar las aserciones y validar los resultados.                                   |
-| **Supertest** | Permite realizar solicitudes HTTP a la aplicación Express sin necesidad de iniciar manualmente un servidor. |
+| Herramienta           | Descripción                                                                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Mocha**             | Framework encargado de organizar y ejecutar los casos de prueba.                                                                   |
+| **Chai**              | Librería utilizada para realizar las aserciones y validar los resultados.                                                          |
+| **Supertest**         | Permite realizar solicitudes HTTP a la aplicación Express sin necesidad de iniciar manualmente un servidor.                        |
+| **MongoMemoryServer** | Permite levantar una instancia temporal de MongoDB en memoria para ejecutar las pruebas sin depender de una base de datos externa. |
 
 ### Configuración del entorno de testing
 
 El entorno de testing se encuentra separado del entorno de desarrollo para evitar que las pruebas modifiquen información utilizada por la aplicación.
 
-Se tiene que crear el archivo `.env.test` para definir las variables de entorno específicas de las pruebas. Este archivo debe estar en la raíz del proyecto junto con `.env` y `.env.example`.
+Para ello, se utiliza **MongoMemoryServer**, que inicia automáticamente una instancia temporal de MongoDB durante la ejecución de la suite de pruebas.
 
-Ejemplo:
+Las variables de entorno necesarias para ejecutar la aplicación en modo testing se configuran desde el archivo `test/setup.js`, por lo que no es necesario crear un archivo `.env.test` ni configurar manualmente una conexión a MongoDB Atlas o a una instancia local.
 
-```env
-NODE_ENV=test
-PORT=8081
-MONGODB_URI=mongodb://localhost:27017/shipnow-test
-JWT_SECRET=test_jwt_secret
-SHIPPING_API_KEY=test_shipping_api_key
-LOGGER_LEVEL=info
-CLIENT_URL=http://localhost:5173
-UPLOADS_DIR=uploads/test
-LOGS_DIR=logs/test
-```
-
-La variable `MONGODB_URI` apunta a una base de datos independiente (`shipnow-test`), evitando que las operaciones realizadas durante las pruebas afecten los datos del entorno de desarrollo.
-
-Las variables `JWT_SECRET` y `SHIPPING_API_KEY` utilizan valores ficticios, ya que las pruebas no deben depender de credenciales reales.
-
-La variable `CLIENT_URL` define la URL del cliente autorizado para consumir nuestra API. Las solicitudes provenientes de otras URLs serán bloqueadas mediante CORS.
-
-La variable `UPLOADS_DIR` apunta a la carpeta raíz donde se van a guardar los archivos enviados al API.
-
-La variable `LOGS_DIR` apunta a la carpeta raíz donde se van a guardar los logs del API.
-
-> **Importante:** Para ejecutar las pruebas se requiere una instancia de MongoDB accesible y configurada con la base de datos de testing.
+La base de datos temporal utiliza el nombre `shipnow-test` y permanece disponible durante la ejecución de las pruebas.
 
 ### Ejecución de las pruebas
 
@@ -310,6 +289,8 @@ npm run test
 El comando ejecuta los casos de prueba definidos en la carpeta `test/`.
 
 Las pruebas utilizan la aplicación Express exportada desde `src/app.js`, sin necesidad de levantar manualmente el servidor HTTP.
+
+MongoMemoryServer inicia automáticamente la instancia temporal de MongoDB antes de ejecutar las pruebas y la detiene al finalizar.
 
 ### Organización de las pruebas
 
@@ -341,7 +322,7 @@ La suite contempla los siguientes módulos y escenarios:
 | **Mocks**      | Listar y generar usuarios, pedidos, entregas y comercios ficticios. | Cantidades inválidas, valores negativos o superiores al límite permitido. |
 | **Logger**     | Acceder al endpoint de prueba y verificar su respuesta.             | Validar que se registren los distintos tipos de mensajes en el log.       |
 | **Swagger**    | Acceder a la documentación interactiva.                             | Validar que responda la ruta de la documentación.                         |
-| **Middleware** | Validar el manejador de rutas inexistentes.                         |                                                                           |
+| **Middleware** | Validar el manejador de rutas inexistentes.                         | Validar las respuestas de error correspondientes.                         |
 
 También se comprueban los errores de rutas inexistentes y las respuestas generadas por el middleware global de manejo de errores.
 
@@ -357,9 +338,11 @@ Para garantizar que las pruebas sean repetibles:
 
 - Se utilizan datos ficticios para la creación de usuarios y pedidos.
 - Los recursos necesarios se crean durante la ejecución de las pruebas.
-- Las operaciones de limpieza se realizan exclusivamente sobre la base de datos de testing.
+- Se utiliza una instancia temporal de MongoDB independiente de los entornos de desarrollo y producción.
+- Al finalizar la suite, se eliminan los datos de la base temporal y se detiene la instancia de MongoMemoryServer.
+- También se eliminan los archivos generados en el directorio de pruebas.
 
-De esta manera, la suite puede ejecutarse varias veces sin depender del estado previo de la base de datos ni afectar la información del entorno de desarrollo.
+De esta manera, la suite puede ejecutarse varias veces sin depender del estado previo de una base de datos externa ni afectar la información de los entornos de desarrollo o producción.
 
 ## Constantes
 
@@ -616,3 +599,4 @@ Las respuestas de los endpoints de listado incluyen los datos de paginación (`p
 - Supertest
 - Multer
 - Docker
+- mongodb-memory-server
