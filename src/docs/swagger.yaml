@@ -939,6 +939,12 @@ paths:
                     status: error
                     message: No se pudo guardar el archivo
                     code: UPLOAD_ERROR
+                InvalidFileType:
+                  summary:
+                  value:
+                    status: error
+                    message: Solo se permiten archivos pdf, jpg, jpeg, png y webp
+                    code: INVALID_FILE_TYPE
         "404":
           description: El usuario no fue encontrado
           content:
@@ -1236,6 +1242,12 @@ paths:
                     status: error
                     message: No se pudo guardar el archivo
                     code: UPLOAD_ERROR
+                InvalidFileType:
+                  summary:
+                  value:
+                    status: error
+                    message: Solo se permiten archivos pdf, jpg, jpeg, png y webp
+                    code: INVALID_FILE_TYPE
         "404":
           description: El usuario no fue encontrado
           content:

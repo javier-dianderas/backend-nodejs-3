@@ -3,8 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
-// const uri = process.env.MONGODB_URI;
-
 // Configuración exclusiva para pruebas
 process.env.NODE_ENV = "test";
 process.env.PORT = "8081";

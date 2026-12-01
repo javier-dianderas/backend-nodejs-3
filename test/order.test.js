@@ -250,6 +250,19 @@ describe("order testing", () => {
         expect(response.body.code).to.equal("FILE_TOO_LARGE");
     });
 
+    it("agregar prueba de entrega al pedido - invalid file type", async () => {
+        const type = "delivery_proof";
+
+        const response = await request(app).post(`/api/orders/${orderId}/proof`)
+            .field("type", type)
+            .attach("proof", fixtures.tipoInvalido);
+
+        expect(response.statusCode).to.equal(400);
+        expect(response.body.status).to.equal("error");
+        expect(response.body.message).to.equal("Solo se permiten archivos pdf, jpg, jpeg, png y webp");
+        expect(response.body.code).to.equal("INVALID_FILE_TYPE");
+    });
+
     it("obtener pedido por id - ok", async () => {
         const response = await request(app).get(`/api/orders/${orderId}`);
 

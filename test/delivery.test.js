@@ -2,7 +2,7 @@ import { expect } from "chai";
 import request from "supertest";
 import app from "../src/app.js";
 import { describe, it } from "mocha";
-import { ORDER_STATUS, USER_ROLES, DELIVERY_STATUS, DELIVERY_PRIORITY } from "../src/utils/constants.js";
+import { USER_ROLES, DELIVERY_STATUS, DELIVERY_PRIORITY } from "../src/utils/constants.js";
 
 describe("delivery testing", () => {
 
@@ -135,7 +135,7 @@ describe("delivery testing", () => {
         expect(response.body.payload.priority).to.equal(priority);
     });
 
-    it("actualizar delivery - order not found", async () => {
+    it("actualizar delivery - delivery not found", async () => {
         const status = DELIVERY_STATUS.DELIVERED;
         const priority = DELIVERY_PRIORITY.HIGH;
 
@@ -188,7 +188,7 @@ describe("delivery testing", () => {
         expect(response.body.payload).to.have.property("_id");
     });
 
-    it("eliminar user - not found", async () => {
+    it("eliminar delivery - not found", async () => {
         const response = await request(app).delete(`/api/deliveries/6ac57194720a3c2665d1b475`);
 
         expect(response.statusCode).to.equal(404);

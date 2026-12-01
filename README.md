@@ -165,14 +165,18 @@ El comportamiento del logger depende de la configuración del entorno:
 
 Los archivos de logs se almacenan en el directorio definido por la variable de entorno `LOGS_DIR`.
 
-La aplicación utiliza `winston-daily-rotate-file` para gestionar los archivos de registro con las siguientes características:
+La aplicación utiliza `winston-daily-rotate-file` para gestionar los archivos de registro mediante dos archivos independientes:
 
-- Se almacenan únicamente los mensajes de nivel `error` y `fatal`.
+- **`combined-%DATE%.log`:** almacena los mensajes de todos los niveles habilitados según la configuración global del logger.
+- **`errors-%DATE%.log`:** almacena únicamente los mensajes de nivel `error` y `fatal`.
+
+Ambos archivos cuentan con las siguientes características:
+
 - Se realiza una rotación diaria de los archivos.
 - Cada archivo tiene un tamaño máximo de 10 MB.
 - Se conservan los registros de los últimos 14 días.
 
-Los registros generados en consola y los almacenados en archivos tienen políticas de salida independientes.
+En entornos de desarrollo y pruebas también se muestran los registros en consola. En producción, la salida por consola está deshabilitada.
 
 Los archivos generados por la aplicación no deben subirse al repositorio.
 
@@ -200,7 +204,7 @@ Para probarlo, inicia la aplicación en un entorno distinto de producción y rea
 
 `GET http://localhost:8080/api/logger/test`
 
-El endpoint genera mensajes de los niveles `debug`, `http`, `info`, `warning`, `error` y `fatal`, permitiendo comprobar su salida en consola. Únicamente los mensajes `error` y `fatal` se almacenan en los archivos de logs.
+El endpoint genera mensajes de los niveles `debug`, `http`, `info`, `warning`, `error` y `fatal`, permitiendo comprobar su salida en consola y su persistencia en los archivos de logs, de acuerdo con la configuración de cada transport.
 
 Este endpoint es una herramienta de diagnóstico y se encuentra deshabilitado en producción.
 
@@ -261,12 +265,12 @@ Las pruebas permiten verificar tanto los escenarios exitosos como los errores es
 
 Se utilizan las siguientes herramientas para implementar las pruebas:
 
-| Herramienta           | Descripción                                                                                                                        |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Mocha**             | Framework encargado de organizar y ejecutar los casos de prueba.                                                                   |
-| **Chai**              | Librería utilizada para realizar las aserciones y validar los resultados.                                                          |
-| **Supertest**         | Permite realizar solicitudes HTTP a la aplicación Express sin necesidad de iniciar manualmente un servidor.                        |
-| **MongoMemoryServer** | Permite levantar una instancia temporal de MongoDB en memoria para ejecutar las pruebas sin depender de una base de datos externa. |
+| Herramienta           | Descripción                                                                                                                      |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Mocha**             | Framework encargado de organizar y ejecutar los casos de prueba.                                                                 |
+| **Chai**              | Librería utilizada para realizar las aserciones y validar los resultados.                                                        |
+| **Supertest**         | Permite realizar solicitudes HTTP a la aplicación Express sin necesidad de iniciar manualmente un servidor.                      |
+| **MongoMemoryServer** | Permite iniciar una instancia temporal y aislada de MongoDB para ejecutar las pruebas sin depender de una base de datos externa. |
 
 ### Configuración del entorno de testing
 
@@ -299,6 +303,7 @@ Los tests se encuentran organizados en la carpeta `test/`, agrupados por recurso
 ```text
 test/
 ├── delivery.test.js
+├── health.test.js
 ├── logger.test.js
 ├── middleware.test.js
 ├── mock.test.js
@@ -313,16 +318,17 @@ test/
 
 La suite contempla los siguientes módulos y escenarios:
 
-| Módulo         | Escenarios exitosos                                                 | Escenarios de error                                                       |
-| -------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| **Users**      | Crear, actualizar, obtener por id, listar, eliminar.                | Validar errores cuando corresponda en todos los escenarios.               |
-| **Orders**     | Crear, actualizar, obtener por id, listar, eliminar.                | Validar errores cuando corresponda en todos los escenarios.               |
-| **Deliveries** | Crear, actualizar, obtener por id, listar, eliminar.                | Validar errores cuando corresponda en todos los escenarios.               |
-| **Stores**     | Crear, actualizar, obtener por id, listar, eliminar.                | Validar errores cuando corresponda en todos los escenarios.               |
-| **Mocks**      | Listar y generar usuarios, pedidos, entregas y comercios ficticios. | Cantidades inválidas, valores negativos o superiores al límite permitido. |
-| **Logger**     | Acceder al endpoint de prueba y verificar su respuesta.             | Validar que se registren los distintos tipos de mensajes en el log.       |
-| **Swagger**    | Acceder a la documentación interactiva.                             | Validar que responda la ruta de la documentación.                         |
-| **Middleware** | Validar el manejador de rutas inexistentes.                         | Validar las respuestas de error correspondientes.                         |
+| Módulo         | Escenarios exitosos                                                                                      | Escenarios de error                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Users**      | Crear, actualizar, obtener por ID, listar y eliminar.                                                    | Validar errores cuando corresponda en todos los escenarios.               |
+| **Orders**     | Crear, actualizar, obtener por ID, listar y eliminar.                                                    | Validar errores cuando corresponda en todos los escenarios.               |
+| **Deliveries** | Crear, actualizar, obtener por ID, listar y eliminar.                                                    | Validar errores cuando corresponda en todos los escenarios.               |
+| **Stores**     | Crear, actualizar, obtener por ID, listar y eliminar.                                                    | Validar errores cuando corresponda en todos los escenarios.               |
+| **Mocks**      | Listar y generar usuarios, pedidos, entregas y comercios ficticios.                                      | Cantidades inválidas, valores negativos o superiores al límite permitido. |
+| **Logger**     | Acceder al endpoint de prueba y verificar el código HTTP y el mensaje de respuesta.                      | No se validan escenarios de error específicos del logger.                 |
+| **Swagger**    | Acceder a la documentación interactiva.                                                                  | Validar la respuesta de la ruta de documentación.                         |
+| **Middleware** | Validar el manejador de rutas inexistentes.                                                              | Validar las respuestas de error correspondientes.                         |
+| **Health**     | Verificar el estado del servicio y la información del entorno, tiempo de actividad y fecha de respuesta. | —                                                                         |
 
 También se comprueban los errores de rutas inexistentes y las respuestas generadas por el middleware global de manejo de errores.
 
@@ -338,64 +344,95 @@ Para garantizar que las pruebas sean repetibles:
 
 - Se utilizan datos ficticios para la creación de usuarios y pedidos.
 - Los recursos necesarios se crean durante la ejecución de las pruebas.
-- Se utiliza una instancia temporal de MongoDB independiente de los entornos de desarrollo y producción.
-- Al finalizar la suite, se eliminan los datos de la base temporal y se detiene la instancia de MongoMemoryServer.
-- También se eliminan los archivos generados en el directorio de pruebas.
+- Se utiliza una instancia temporal de MongoDB mediante MongoMemoryServer, independiente de los entornos de desarrollo y producción.
+- Al finalizar la suite, se eliminan los datos de la base temporal, se desconecta Mongoose y se detiene la instancia de MongoMemoryServer.
+- También se elimina el directorio de archivos utilizado durante las pruebas (`uploads/test`).
 
-De esta manera, la suite puede ejecutarse varias veces sin depender del estado previo de una base de datos externa ni afectar la información de los entornos de desarrollo o producción.
+Los archivos de logs generados durante las pruebas se almacenan en el directorio configurado mediante `LOGS_DIR` y no se eliminan automáticamente mediante el proceso de limpieza.
+
+De esta manera, la suite puede ejecutarse sin depender del estado previo de una base de datos externa ni afectar la información de los entornos de desarrollo o producción.
 
 ## Constantes
 
-Los valores inmutables del dominio, como los roles de usuario y los estados de productos, se encuentran centralizados en `src/constants/index.js`.
+Los valores inmutables del dominio, como los roles de usuario y los estados de pedidos y entregas, se encuentran centralizados en `src/utils/constants.js`.
 
 Esto evita utilizar strings directamente en diferentes partes de la aplicación y permite mantener estos valores en un único lugar.
 
 ## Docker
 
-La aplicación puede ejecutarse dentro de un contenedor Docker utilizando una imagen basada en Node.js 22 Alpine.
+La aplicación se ejecuta mediante Docker Compose, utilizando dos servicios:
 
-### Construcción de la imagen
+- **api:** API ShipNow, construida sobre Node.js 22 Alpine.
+- **mongo:** Base de datos MongoDB 7.
 
-Para construir la imagen Docker, ejecutar:
+La API espera a que MongoDB se encuentre disponible mediante un healthcheck antes de iniciar.
+
+### Construcción de las imágenes
+
+Para construir las imágenes Docker, ejecutar:
 
 ```bash
 npm run docker:build
 ```
 
-Este comando genera una imagen denominada `shipnow-api`.
+### Ejecución de los servicios
 
-### Ejecución del contenedor
-
-Para iniciar el contenedor, ejecutar:
+Para construir e iniciar los servicios en segundo plano, ejecutar:
 
 ```bash
-npm run docker:run
+npm run docker:up
+```
+
+También es posible iniciar los servicios mostrando los logs directamente en la consola:
+
+```bash
+npm run docker:up:logs
 ```
 
 La aplicación estará disponible en:
 
 `http://localhost:8080`
 
-### Persistencia de archivos y logs
+MongoDB estará disponible en el puerto `27017`.
 
-Se utilizan volúmenes para conservar los archivos subidos y los logs fuera del contenedor:
+### Comandos disponibles
 
-| Directorio del host      | Directorio del contenedor | Descripción                             |
-| ------------------------ | ------------------------- | --------------------------------------- |
-| `D:/ShipNowData/uploads` | `/app/uploads`            | Archivos subidos por los usuarios.      |
-| `D:/ShipNowData/logs`    | `/app/logs`               | Archivos de logs generados por Winston. |
+| Comando                   | Descripción                                         |
+| ------------------------- | --------------------------------------------------- |
+| `npm run docker:build`    | Construye las imágenes Docker.                      |
+| `npm run docker:up`       | Construye e inicia los servicios en segundo plano.  |
+| `npm run docker:up:logs`  | Inicia los servicios mostrando los logs en consola. |
+| `npm run docker:logs`     | Muestra los logs de todos los servicios.            |
+| `npm run docker:logs:api` | Muestra los logs del servicio API.                  |
+| `npm run docker:down`     | Detiene y elimina los contenedores.                 |
 
-**Nota:** Las rutas indicadas corresponden al entorno Windows utilizado para las pruebas. En otros sistemas operativos deberán ajustarse a las rutas locales correspondientes.
+### Persistencia de archivos, logs y base de datos
 
-De esta manera, los archivos y logs permanecen disponibles incluso cuando el contenedor se elimina.
+Se utilizan volúmenes para conservar los archivos subidos, los logs y los datos de MongoDB fuera de los contenedores:
+
+| Directorio o volumen del host | Directorio del contenedor | Descripción                             |
+| ----------------------------- | ------------------------- | --------------------------------------- |
+| `./uploads`                   | `/app/uploads`            | Archivos subidos por los usuarios.      |
+| `./logs`                      | `/app/logs`               | Archivos de logs generados por Winston. |
+| `mongo_data`                  | `/data/db`                | Datos persistentes de MongoDB.          |
+
+Los directorios `uploads` y `logs` se mantienen en el equipo local. El volumen `mongo_data` permite conservar la información de MongoDB incluso cuando se eliminan los contenedores.
+
+**Nota:** El comando `npm run docker:down` elimina los contenedores, pero conserva los datos de MongoDB. Para eliminar también el volumen de datos, ejecutar:
+
+```bash
+docker compose down -v
+```
 
 ### Variables de entorno
 
-Las variables de entorno se proporcionan mediante el archivo `.env`, utilizando la opción `--env-file`.
+Las variables de entorno se proporcionan mediante el archivo `.env`, configurado en Docker Compose.
 
-Adicionalmente, se configuran las siguientes variables para el contenedor:
+Adicionalmente, se establecen las siguientes variables para el contenedor de la API:
 
 - `NODE_ENV`: entorno de ejecución (`development`).
+- `PORT`: puerto de ejecución de la API (`8080`).
+- `MONGODB_URI`: cadena de conexión a MongoDB dentro de la red de Docker (`mongodb://mongo:27017/shipnow`).
 - `UPLOADS_DIR`: directorio de almacenamiento de archivos (`/app/uploads`).
 - `LOGS_DIR`: directorio de almacenamiento de logs (`/app/logs`).
 
@@ -426,7 +463,7 @@ El archivo `.dockerignore` evita incluir en el contexto de construcción archivo
 | POST   | `/api/orders`              | Crear orden                                                                                 |
 | GET    | `/api/orders/:id`          | Obtener orden                                                                               |
 | PUT    | `/api/orders/:id`          | Actualizar orden                                                                            |
-| POST   | `/api/orders/:id/proof`    | Agregar prueba de entrega asociada a la orden                                               |
+| POST   | `/api/orders/:id/proof`    | Agregar comprobante asociado a la orden                                                     |
 | DELETE | `/api/orders/:id`          | Eliminar orden                                                                              |
 | GET    | `/api/deliveries`          | Listar entregas                                                                             |
 | POST   | `/api/deliveries`          | Crear entrega                                                                               |
@@ -481,6 +518,7 @@ Respuesta de `POST /api/mocks/seed?qty=10`:
 ```json
 {
   "status": "success",
+  "message": "Seed de entidades",
   "payload": { "users": 10, "orders": 10, "deliveries": 10, "stores": 10 }
 }
 ```
@@ -496,8 +534,8 @@ Errores (400):
 Todas las respuestas siguen el mismo formato:
 
 ```json
-{ "status": "success", "payload": {} }
-{ "status": "error", "message": "Pedido no encontrado" }
+{ "status": "success", "message": "", "payload": {} }
+{ "status": "error", "message": "Pedido no encontrado", "code": "ORDER_NOT_FOUND" }
 ```
 
 ## Paginación y filtros
@@ -572,14 +610,18 @@ Las respuestas de los endpoints de listado incluyen los datos de paginación (`p
 
 ## Scripts
 
-| Comando                | Uso                                                   |
-| ---------------------- | ----------------------------------------------------- |
-| `npm install`          | Instalar las dependencias del proyecto.               |
-| `npm run dev`          | Ejecutar la aplicación en modo desarrollo con nodemon |
-| `npm start`            | Ejecutar la aplicación                                |
-| `npm run test`         | Ejecutar la suite de pruebas                          |
-| `npm run docker:build` | Crear la imagen docker                                |
-| `npm run docker:run`   | Ejecutar un contenedor en docker con la imagen creada |
+| Comando                   | Uso                                                   |
+| ------------------------- | ----------------------------------------------------- |
+| `npm install`             | Instalar las dependencias del proyecto.               |
+| `npm run dev`             | Ejecutar la aplicación en modo desarrollo con nodemon |
+| `npm start`               | Ejecutar la aplicación                                |
+| `npm run test`            | Ejecutar la suite de pruebas                          |
+| `npm run docker:build`    | Construye las imágenes                                |
+| `npm run docker:up`       | Construye e inicia los servicios en segundo plano     |
+| `npm run docker:up:logs`  | Construye e inicia mostrando los logs                 |
+| `npm run docker:logs`     | Muestra los logs de todos los servicios               |
+| `npm run docker:logs:api` | Muestra únicamente los logs de la API                 |
+| `npm run docker:down`     | Detiene y elimina los contenedores                    |
 
 ## Tecnologías utilizadas
 

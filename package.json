@@ -8,8 +8,12 @@
     "start": "node src/server.js",
     "dev": "nodemon -e js,mjs,cjs,json,yaml src/server.js",
     "test": "mocha --exit --timeout 10000 test/setup.js test/**/*.test.js",
-    "docker:build": "docker build -t shipnow-api .",
-    "docker:run": "docker run --rm -p 8080:8080 --env-file .env -e NODE_ENV=development -e UPLOADS_DIR=/app/uploads -e LOGS_DIR=/app/logs -v D:/ShipNowData/uploads:/app/uploads -v D:/ShipNowData/logs:/app/logs shipnow-api"
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up --build -d",
+    "docker:up:logs": "docker compose up --build",
+    "docker:logs": "docker compose logs -f",
+    "docker:logs:api": "docker compose logs -f api",
+    "docker:down": "docker compose down"
   },
   "keywords": [
     "backend",

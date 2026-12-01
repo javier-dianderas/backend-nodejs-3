@@ -4,7 +4,7 @@ import app from "../src/app.js";
 import { describe, it } from "mocha";
 import { USER_ROLES } from "../src/utils/constants.js";
 
-describe("store testing", async () => {
+describe("store testing", () => {
 
     let storeId;
     let ownerId;

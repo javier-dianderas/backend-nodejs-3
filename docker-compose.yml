@@ -1,0 +1,38 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: shipnow-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  
+  api:
+    build: .
+    container_name: shipnow-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=development
+      - PORT=8080
+      - MONGODB_URI=mongodb://mongo:27017/shipnow
+      - UPLOADS_DIR=/app/uploads
+      - LOGS_DIR=/app/logs
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:

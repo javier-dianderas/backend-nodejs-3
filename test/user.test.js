@@ -222,6 +222,19 @@ describe("user testing", () => {
         expect(response.body.code).to.equal("FILE_TOO_LARGE");
     });
 
+    it("agregar documento al usuario - invalid file type", async () => {
+        const type = "user_document";
+
+        const response = await request(app).post(`/api/users/${userId}/documents`)
+            .field("type", type)
+            .attach("document", fixtures.tipoInvalido);
+
+        expect(response.statusCode).to.equal(400);
+        expect(response.body.status).to.equal("error");
+        expect(response.body.message).to.equal("Solo se permiten archivos pdf, jpg, jpeg, png y webp");
+        expect(response.body.code).to.equal("INVALID_FILE_TYPE");
+    });
+
     it("obtener user por id - ok", async () => {
         const response = await request(app).get(`/api/users/${userId}`);
 
